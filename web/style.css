@@ -1,0 +1,103 @@
+body {
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+window {
+  background-color: aqua;
+  background: url("http://99.114.240.169:8080/cam_1.cgi") burlywood;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex: 1;
+}
+
+box {
+  background-color: darkgray;
+  flex: 2;
+
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+power {
+  display: flex;
+  justify-content: center;
+  led {
+    border-radius: 100%;
+    outline: 1em grey solid;
+    margin: 2em;
+    aspect-ratio: 1/1;
+    background-color: red;
+  }
+}
+
+dial {
+  --value: 0.4;
+  --target: 0.6;
+
+  --on: lightgreen;
+  --off: black;
+
+  grid-area: 1 / 2 / 3 / 4;
+
+  display: flex;
+  justify-content: center;
+  position: relative;
+
+  face {
+    margin: 2em;
+    aspect-ratio: 1/1;
+    border-radius: 100%;
+    background: conic-gradient(
+      var(--on) 0deg calc(var(--value) * 100%),
+      var(--off) calc(var(--value) * 100%) 360deg
+    );
+  }
+
+  target {
+    position: absolute;
+    left: 50%;
+    width: 1em;
+    height: 100%;
+    background: linear-gradient(var(--on) 0 1em, transparent 1em);
+    transform: translate(-50%, 0%) rotate(calc(var(--target) * 360deg));
+  }
+}
+
+slider {
+  --value: 0.4;
+  --target: 0.6;
+
+  --on: lightgreen;
+  --off: black;
+
+  grid-area: 1 / 4 / 4 / 5;
+
+  display: flex;
+  justify-content: center;
+  position: relative;
+  margin: 2em;
+
+  rail {
+    width: 100%;
+    background: linear-gradient(0deg, var(--on) 0 calc(var(--value) * 100%), var(--off) calc(var(--value) * 100%));
+  }
+
+  doodad {
+    position: absolute;
+    right: 0;
+    top: calc(100% - var(--target) * 100%);
+    transform: translate(200%, -50%);
+    width: 1em;
+    height: 1em;
+    background-color: var(--on);
+  }
+}
+
+numbercode {
+
+}
