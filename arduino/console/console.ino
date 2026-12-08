@@ -24,10 +24,13 @@ int ledState = LED_STATE_OFF;
 const int PINS_BTN_COUNT = 4;
 const int PINS_BTN[] = { PIN_BTN_1, PIN_BTN_2, PIN_BTN_3, PIN_BTN_FINAL };
 int btnStates[] = { HIGH, HIGH, HIGH, HIGH };
+int switchState = HIGH;
 int sliderVal = 0;
+int dialVal = 0;
 
 void setup() {
   Serial.begin(57600);
+  WebSerial.on("EVENT-LED-STATE", changeLEDState);
 
   pinMode(PIN_LED_0, OUTPUT);
   pinMode(PIN_LED_1, OUTPUT);
@@ -36,11 +39,17 @@ void setup() {
   for (int i = 0; i < PINS_BTN_COUNT; i++) {
     pinMode(PINS_BTN[i], INPUT_PULLUP);
   }
-  pinMode(PIN_SWITCH, INPUT);
+  pinMode(PIN_SWITCH, INPUT_PULLUP);
   pinMode(PIN_SLIDER, INPUT);
   pinMode(PIN_DIAL, INPUT);
 
-  WebSerial.on("EVENT-LED-STATE", changeLEDState);
+  switchState = digitalRead(PIN_SWITCH);
+  sliderVal = analogRead(PIN_SLIDER);
+  dialVal = analogRead(PIN_DIAL);
+
+  sendSwitchChange(false);
+  sendSliderChange(sliderVal);
+  sendDialChange(dialVal);
 }
 
 void changeLEDState(JSONVar newState) {
@@ -66,7 +75,11 @@ void loop() {
     btnStates[i] = newBtnState;
   }
   // switch
-  // nothing yet
+  int newSwitchState = digitalRead(PIN_SWITCH);
+  if(newSwitchState != switchState){
+    sendSwitchChange(switchState == HIGH);
+  }
+  switchState = newSwitchState;
   // slider
   int newSliderVal = analogRead(PIN_SLIDER);
   if(newSliderVal != sliderVal){
@@ -74,7 +87,11 @@ void loop() {
   }
   sliderVal = newSliderVal;
   // dial
-  // nothing yet
+  int newDialVal = analogRead(PIN_DIAL);
+  if(newDialVal != dialVal){
+    sendDialChange(newDialVal);
+  }
+  dialVal = newDialVal;
 
   // update
   WebSerial.check();
@@ -108,6 +125,14 @@ void sendButtonDown(int pinNum) {
   WebSerial.sendEvent(eventName);
 }
 
+void sendSwitchChange(bool value){
+  WebSerial.send("EVENT-SWITCH-CHANGED", value);
+}
+
 void sendSliderChange(int value){
   WebSerial.send("EVENT-SLIDER-CHANGED", value);
+}
+
+void sendDialChange(int value){
+  WebSerial.send("EVENT-DIAL-CHANGED", value);
 }
