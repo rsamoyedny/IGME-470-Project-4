@@ -70,8 +70,8 @@ box {
 }
 
 power {
-  --on: oklch(from red calc(l + .3) calc(c + .1) h);
-  --off: oklch(from red calc(l - .35) calc(c - .25) h);
+  --on: oklch(from orangered calc(l + .3) calc(c + .15) h);
+  --off: oklch(from orangered calc(l - .35) calc(c - .25) h);
   /* --on: var(--off); */
   display: grid;
   justify-content: start;
@@ -99,7 +99,7 @@ power {
 
   &[on] led {
     background: radial-gradient(var(--on) 0%, black 300%);
-    filter: drop-shadow(0 0 2em red) blur(.25em);
+    filter: drop-shadow(0 0 2em orangered) blur(.25em);
     mix-blend-mode: color-dodge;
   }
 }
@@ -188,24 +188,36 @@ slider {
   align-items: center;
   justify-items: center;
   position: relative;
-  margin: 1em;
+  margin: .5em;
 
   sliderbase {
     grid-area: 1/1;
     width: 100%;
     height: 100%;
-    padding: 1em;
-    background-color: #444;
+    padding: 0em;
     /* background: radial-gradient(transparent 0% 60%, black 60% 100%); */
-    background-size: 1em 1em;
+    background-color: #444;
+    border-radius: 2em;
+    filter: drop-shadow(0 .5em 0em #333) drop-shadow(0 0 .25em rgba(0, 0, 0, 0.3)) drop-shadow(0 1em 2em rgba(0, 0, 0, 0.7));
+  }
+
+  railbase {
+    grid-area: 1/1;
+    width: calc(100% - 2em);
+    height: calc(100% - 2em);
+    border-radius: 1em;
+    filter: blur(0);
+    background: radial-gradient(circle at center, #333 0%, black 150%);
   }
 
   rail {
-    width: 100%;
-    height: 100%;
     grid-area: 1/1;
+    width: calc(100% - 2em);
+    height: calc(100% - 2em);
+    border-radius: 1em;
     /* padding: 1em; */
     /* height: 100%; */
+    mix-blend-mode: color-dodge;
     background: linear-gradient(0deg, var(--on) 0 calc(var(--value) * 100%), var(--off) calc(var(--value) * 100%));
     filter: drop-shadow(0 0 2em var(--on));
   }
@@ -215,15 +227,38 @@ slider {
     position: absolute;
     right: 0;
     top: calc(100% - var(--target) * 100%);
-    transform: translate(100%, -50%);
+    transform: translate(0%, -50%);
     width: 1em;
     height: 1em;
-    background-color: var(--on);
-    filter: drop-shadow(0 0 2em var(--on));
+    border-radius: 100%;
+    background-color: aqua;
+    mix-blend-mode: color-dodge;
+    filter: drop-shadow(0 0 .5em aqua);
   }
 }
 
 numbercode {
-grid-area: 1 / 2;
-font-size: 9em;
+  grid-area: 1 / 2;
+  font-size: 10rem;
+  text-align: center;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  font-family: 'Courier New', Courier, monospace;
+
+  color: orangered;
+  border-radius: 2em;
+  background: radial-gradient(circle at center, #222 0%, black 150%);
+
+  filter: drop-shadow(0 .4rem 0em #222) drop-shadow(0 0 .25rem rgba(0, 0, 0, 0.3)) drop-shadow(0 1rem 1.5rem rgba(0, 0, 0, 0.4));
+
+  number {
+    width: 100%;
+    height: 100%;
+    border-radius: 2em;
+    mix-blend-mode: color-dodge;
+    outline: .5rem solid orangered;
+    outline-offset: -1rem;
+    filter: drop-shadow(0 0 1rem orangered);
+  }
 }
