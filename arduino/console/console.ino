@@ -13,11 +13,11 @@ SimpleWebSerial WebSerial;
 */
 const int PINS_LED_COUNT = 3;
 const int PINS_LED[] = { PIN_LED_0, PIN_LED_1, PIN_LED_2 };
-int pulseState = 255;
-int ledVals[] = { 0, 0, 0 };
+int pulseState = -1000;
+float LED_VAL_DIFF = 50;
+float ledVals[] = { 0, 0, 0 };
+float ledValsChange[] = { 0, 0, 0 };
 int ledValsDirection[] = { 0, 0, 0 };
-const int PULSE_VAL_DIFF = 50;
-int lastTimeStep = 0;
 
 // inputs
 #define PIN_BTN_1 1
@@ -34,6 +34,8 @@ int btnStates[] = { HIGH, HIGH, HIGH, HIGH };
 int switchState = HIGH;
 int sliderVal = 0;
 int dialVal = 0;
+
+int lastTimeStep = 0;
 
 void setup() {
   Serial.begin(57600);
@@ -59,15 +61,6 @@ void setup() {
   sendDialChange(dialVal);
 
   lastTimeStep = millis();
-}
-
-void changeLEDState(JSONVar intVal) {
-  int newState = intVal;
-  if (newState > 255) {
-    return;
-  }
-
-  pulseState = newState;
 }
 
 void loop() {
@@ -114,17 +107,49 @@ void loop() {
 
 void updateLED(float dt) {
   if (pulseState >= 0) {
+    Serial.println("logged");
     for (int i = 0; i < PINS_LED_COUNT; i++) {
       ledVals[i] = pulseState;
+      ledValsDirection[i] = 0;
+      ledValsChange[i] = 0;
     }
     return;
+  }
+
+  float deltaVal = -255.0f / (pulseState / 1000.0f) * dt;
+  for (int i = 0; i < PINS_LED_COUNT; i++) {
+    if (i != 0 && ledValsChange[i - 1] < LED_VAL_DIFF) {
+      break;
+    }
+
+    if (ledValsDirection[i] == 0) {
+      ledValsDirection[i] = 1;
+    }
+
+    ledValsChange[i] += deltaVal;
+    ledVals[i] += deltaVal * ledValsDirection[i];
+    if (ledVals[i] > 255) {
+      ledValsDirection[i] = -1;
+      ledVals[i] -= 255 - ledVals[i];
+    } else if (ledVals[i] < 0) {
+      ledValsDirection[i] = 1;
+      ledVals[i] -= ledVals[i];
+    }
   }
 }
 
 void drawLED() {
   for (int i = 0; i < PINS_LED_COUNT; i++) {
-    analogWrite(PINS_LED[i], ledVals[i]);
+    analogWrite(PINS_LED[i], (int)ledVals[i]);
   }
+}
+
+void changeLEDState(JSONVar intVal) {
+  int newState = intVal;
+  if (newState > 255) {
+    return;
+  }
+  pulseState = newState;
 }
 
 void sendButtonDown(int pinNum) {
