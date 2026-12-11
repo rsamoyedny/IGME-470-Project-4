@@ -153,26 +153,38 @@ void changeLEDState(JSONVar intVal) {
 }
 
 void sendButtonDown(int pinNum) {
-  String eventString = "EVENT-BTN-DOWN-";
   switch (pinNum) {
     case PIN_BTN_1:
-      eventString += "1";
+      sendButtonDown1();
       break;
     case PIN_BTN_2:
-      eventString += "2";
+      sendButtonDown2();
       break;
     case PIN_BTN_3:
-      eventString += "3";
+      sendButtonDown3();
       break;
     case PIN_BTN_FINAL:
-      eventString += "FINAL";
+      sendButtonDownFinal();
       break;
     default:
       return;
   }
-  char eventName[eventString.length()];
-  eventString.toCharArray(eventName, eventString.length());
-  WebSerial.sendEvent(eventName);
+}
+
+void sendButtonDown1() {
+  WebSerial.sendEvent("EVENT-BTN-DOWN-1");
+}
+
+void sendButtonDown2() {
+  WebSerial.sendEvent("EVENT-BTN-DOWN-2");
+}
+
+void sendButtonDown3() {
+  WebSerial.sendEvent("EVENT-BTN-DOWN-3");
+}
+
+void sendButtonDownFinal() {
+  WebSerial.sendEvent("EVENT-BTN-DOWN-FINAL");
 }
 
 void sendSwitchChange(bool value) {
