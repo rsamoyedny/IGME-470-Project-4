@@ -7,10 +7,17 @@ SimpleWebSerial WebSerial;
 #define PIN_LED_1 10
 #define PIN_LED_2 11
 
-#define LED_STATE_OFF 0
-#define LED_STATE_ON 1
-#define LED_STATE_PULSE 2
-int ledState = LED_STATE_OFF;
+/*
+  0 to 255 - solid color
+  < 1 - pulse rate in ms
+*/
+const int PINS_LED_COUNT = 3;
+const int PINS_LED[] = { PIN_LED_0, PIN_LED_1, PIN_LED_2 };
+int pulseState = 255;
+int ledVals[] = { 0, 0, 0 };
+int ledValsDirection[] = { 0, 0, 0 };
+const int PULSE_VAL_DIFF = 50;
+int lastTimeStep = 0;
 
 // inputs
 #define PIN_BTN_1 1
@@ -32,9 +39,9 @@ void setup() {
   Serial.begin(57600);
   WebSerial.on("EVENT-LED-STATE", changeLEDState);
 
-  pinMode(PIN_LED_0, OUTPUT);
-  pinMode(PIN_LED_1, OUTPUT);
-  pinMode(PIN_LED_2, OUTPUT);
+  for (int i = 0; i < PINS_LED_COUNT; i++) {
+    pinMode(PINS_LED[i], OUTPUT);
+  }
 
   for (int i = 0; i < PINS_BTN_COUNT; i++) {
     pinMode(PINS_BTN[i], INPUT_PULLUP);
@@ -50,56 +57,74 @@ void setup() {
   sendSwitchChange(false);
   sendSliderChange(sliderVal);
   sendDialChange(dialVal);
+
+  lastTimeStep = millis();
 }
 
-void changeLEDState(JSONVar newState) {
-  int stateNum = newState;
-  switch (stateNum) {
-    case LED_STATE_OFF:
-    case LED_STATE_ON:
-    case LED_STATE_PULSE:
-      ledState = stateNum;
-    default:
-      return;
+void changeLEDState(JSONVar intVal) {
+  int newState = intVal;
+  if (newState > 255) {
+    return;
   }
+
+  pulseState = newState;
 }
 
 void loop() {
   // inputs
   // buttons
-  for(int i = 0; i < PINS_BTN_COUNT; i++){
+  for (int i = 0; i < PINS_BTN_COUNT; i++) {
     int newBtnState = digitalRead(PINS_BTN[i]);
-    if(newBtnState == LOW && newBtnState != btnStates[i]){
+    if (newBtnState == LOW && newBtnState != btnStates[i]) {
       sendButtonDown(PINS_BTN[i]);
     }
     btnStates[i] = newBtnState;
   }
   // switch
   int newSwitchState = digitalRead(PIN_SWITCH);
-  if(newSwitchState != switchState){
+  if (newSwitchState != switchState) {
     sendSwitchChange(switchState == HIGH);
   }
   switchState = newSwitchState;
   // slider
   int newSliderVal = analogRead(PIN_SLIDER);
-  if(newSliderVal != sliderVal){
+  if (newSliderVal != sliderVal) {
     sendSliderChange(newSliderVal);
   }
   sliderVal = newSliderVal;
   // dial
   int newDialVal = analogRead(PIN_DIAL);
-  if(newDialVal != dialVal){
+  if (newDialVal != dialVal) {
     sendDialChange(newDialVal);
   }
   dialVal = newDialVal;
 
   // update
   WebSerial.check();
+  int ts = millis();
+  float dt = (ts - lastTimeStep) / 1000.0f;
+  updateLED(dt);
 
   // draw
-  // nothing yet
+  drawLED();
 
+  lastTimeStep = ts;
   delay(10);
+}
+
+void updateLED(float dt) {
+  if (pulseState >= 0) {
+    for (int i = 0; i < PINS_LED_COUNT; i++) {
+      ledVals[i] = pulseState;
+    }
+    return;
+  }
+}
+
+void drawLED() {
+  for (int i = 0; i < PINS_LED_COUNT; i++) {
+    analogWrite(PINS_LED[i], ledVals[i]);
+  }
 }
 
 void sendButtonDown(int pinNum) {
@@ -125,14 +150,14 @@ void sendButtonDown(int pinNum) {
   WebSerial.sendEvent(eventName);
 }
 
-void sendSwitchChange(bool value){
+void sendSwitchChange(bool value) {
   WebSerial.send("EVENT-SWITCH-CHANGED", value);
 }
 
-void sendSliderChange(int value){
+void sendSliderChange(int value) {
   WebSerial.send("EVENT-SLIDER-CHANGED", value);
 }
 
-void sendDialChange(int value){
+void sendDialChange(int value) {
   WebSerial.send("EVENT-DIAL-CHANGED", value);
 }
