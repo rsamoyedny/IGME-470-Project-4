@@ -1,8 +1,8 @@
 import { setupSerialConnection } from "https://unpkg.com/simple-web-serial@1.4.1/dist/index.esm.mjs";
 
 const connection = setupSerialConnection({
-    // requestAccessOnPageLoad: true
-    requestAccessOnPageLoad: false
+    requestAccessOnPageLoad: true
+    // requestAccessOnPageLoad: false
 });
 
 const STATE = {
@@ -63,9 +63,11 @@ const finalBtnDown = () => {
         dialValue > dialMin && dialValue < dialMax &&
         sliderValue > sliderMin && slider < sliderMax ) {
         // put what happens when correct values
+        console.log("correct");
     }
     else {
         // put what happens when an incorrect value
+        console.log("wrong");
     }
 };
 
@@ -79,11 +81,12 @@ const init = () => {
     connection.on('EVENT-SLIDER-CHANGED', v => {
         sliderValue = v / 1023
         sliderElem.style.setProperty('--value', sliderValue)
+        console.log(v);
     })
 
     connection.on('EVENT-DIAL-CHANGED', v => {
         dialValue = v / 1023
-        dialElem.style.setProperty('--value', dialValueValue)
+        dialElem.style.setProperty('--value', dialValue)
     })
 
     connection.on('EVENT-SWITCH-CHANGED', v => {
