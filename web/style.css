@@ -17,7 +17,7 @@ stagelights {
   backdrop-filter: blur(.5em);
   background: radial-gradient(circle at center, transparent -200%, black 100%);
 
-  &[on] {
+  &[on=true] {
     backdrop-filter: blur(0em);
     background: radial-gradient(circle at center, transparent 10%, black 130%);
   }
@@ -97,7 +97,7 @@ power {
     background: radial-gradient(black -100%, var(--off) 100%);
   }
 
-  &[on] led {
+  &[on=true] led {
     background: radial-gradient(var(--on) 0%, black 300%);
     filter: drop-shadow(0 0 2em orangered) blur(.25em);
     mix-blend-mode: color-dodge;

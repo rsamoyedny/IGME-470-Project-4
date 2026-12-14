@@ -23,10 +23,10 @@ int ledValsDirection[] = { 0, 0, 0 };
 #define PIN_BTN_1 1
 #define PIN_BTN_2 2
 #define PIN_BTN_3 3
-#define PIN_BTN_FINAL A5
-#define PIN_SWITCH A4
-#define PIN_SLIDER A3
-#define PIN_DIAL A2
+#define PIN_BTN_FINAL A3
+#define PIN_SWITCH A2
+#define PIN_SLIDER A1
+#define PIN_DIAL A0
 
 const int PINS_BTN_COUNT = 4;
 const int PINS_BTN[] = { PIN_BTN_1, PIN_BTN_2, PIN_BTN_3, PIN_BTN_FINAL };
