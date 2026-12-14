@@ -1,7 +1,13 @@
 import { setupSerialConnection } from "https://unpkg.com/simple-web-serial@1.4.1/dist/index.esm.mjs";
 
 const LINKS = [
-    'https://google.com'
+    // 'https://google.com',
+    "https://www.instagram.com/reels/",
+    "https://www.google.com/search?q=men+kissing&udm=2",
+    "https://www.youtube.com/shorts/",
+    "http://23.25.52.58/mjpg/video.mjpg",
+    "https://tenor.com/search/explosion-gifs",
+    "https://c.tenor.com/IXjkWPSMxFIAAAAd/tenor.gif",
 ]
 
 const connection = setupSerialConnection({
@@ -18,13 +24,13 @@ const STATE = {
 let state = STATE.WAITING;
 const threshold = 0.03;
 
-// elements and thier values
+// elements and their values
 const stagelights = document.querySelector('stagelights');
 
 const powerElem = document.querySelector('power');
 
 const dialElem = document.querySelector('dial');
-const desiredDial = .99;//Math.random();
+const desiredDial = Math.random();
 let dialValue = 0;
 
 const sliderElem = document.querySelector('slider');
@@ -32,10 +38,10 @@ const desiredSlider = Math.random();
 let sliderValue = 0;
 
 const numberElem = document.querySelector('number');
-const desiredNumber =
-    Math.floor(Math.random() * 3 + 1) * 100 +
-    Math.floor(Math.random() * 3 + 1) * 10 +
-    Math.floor(Math.random() * 3 + 1);
+const desiredNumber = 213;
+    // Math.floor(Math.random() * 3 + 1) * 100 +
+    // Math.floor(Math.random() * 3 + 1) * 10 +
+    // Math.floor(Math.random() * 3 + 1);
 let numberValue = 0;
 console.log(desiredNumber);
 
